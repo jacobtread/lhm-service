@@ -12,3 +12,7 @@ description = "Wrapper around Libre Hardware Monitor to request hardware (and te
 default = ["static"]
 dylib = []
 static = []
+
+# When enabled, allows hardware-modifying actions. Dangerous!!!
+writeable = []
+

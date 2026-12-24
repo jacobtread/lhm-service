@@ -104,7 +104,9 @@ unsafe extern "C" {
     unsafe fn get_control_min_software_value(ptr: ControlPtr) -> f32;
     unsafe fn get_control_sensor(ptr: ControlPtr) -> SensorPtr;
     unsafe fn get_control_software_value(ptr: ControlPtr) -> f32;
+    #[cfg(feature = "writeable")]
     unsafe fn set_control_default(ptr: ControlPtr);
+    #[cfg(feature = "writeable")]
     unsafe fn set_control_software(ptr: ControlPtr, value: f32);
     unsafe fn update_control(ptr: ControlPtr);
     unsafe fn free_control(ptr: ControlPtr);
@@ -360,11 +362,13 @@ impl Control {
         unsafe { get_control_software_value(self.ptr) }
     }
 
-    pub fn set_default(&self) {
+    #[cfg(feature = "writeable")]
+    pub fn set_default(&mut self) {
         unsafe { set_control_default(self.ptr) }
     }
 
-    pub fn set_software(&self, value: f32) {
+    #[cfg(feature = "writeable")]
+    pub fn set_software(&mut self, value: f32) {
         unsafe { set_control_software(self.ptr, value) }
     }
 
