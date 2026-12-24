@@ -66,11 +66,11 @@ public readonly struct ControlPtr : IDisposable
         return control.MinSoftwareValue;
     }
 
-    public ISensor GetSensor() {
-        return control.Sensor;
+    public SensorPtr Sensor() {
+        return new SensorPtr(control.Sensor);
     }
 
-    float? SoftwareValue
+    public float? SoftwareValue
     {
         get {
             return control.SoftwareValue;

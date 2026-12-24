@@ -8,9 +8,16 @@ using LibreHardwareMonitor.Hardware;
 public readonly struct SensorPtr : IDisposable
 {
     /// <summary>
-    /// Pointer to the GCHandle for the hardware instance
+    /// Pointer to the GCHandle for the sensor instance
     /// </summary>
     private readonly IntPtr data;
+
+    public static SensorPtr Null = new SensorPtr(IntPtr.Zero);
+
+    SensorPtr(IntPtr ptr)
+    {
+        data = ptr;
+    }
 
     /// <summary>
     /// Create a new sensor pointer from a sensor item
@@ -28,6 +35,11 @@ public readonly struct SensorPtr : IDisposable
     {
         get
         {
+            if (data == IntPtr.Zero)
+            {
+                throw new InvalidOperationException("sensor is null");
+            }
+
             var handle = GCHandle.FromIntPtr(data);
 
             if (handle.Target is ISensor sensor)
