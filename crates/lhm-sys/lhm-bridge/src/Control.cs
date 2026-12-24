@@ -12,6 +12,13 @@ public readonly struct ControlPtr : IDisposable
     /// </summary>
     private readonly IntPtr data;
 
+    public static ControlPtr Null = new ControlPtr(IntPtr.Zero);
+
+    ControlPtr(IntPtr ptr)
+    {
+        data = ptr;
+    }
+
     /// <summary>
     /// Create a new control pointer from a control item
     /// </summary>
@@ -28,6 +35,11 @@ public readonly struct ControlPtr : IDisposable
     {
         get
         {
+            if (data == IntPtr.Zero)
+            {
+                throw new InvalidOperationException("control is null");
+            }
+
             var handle = GCHandle.FromIntPtr(data);
 
             if (handle.Target is IControl control)

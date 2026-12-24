@@ -90,6 +90,7 @@ unsafe extern "C" {
     unsafe fn update_hardware(ptr: HardwarePtr);
     unsafe fn free_hardware(ptr: HardwarePtr);
     unsafe fn get_sensor_hardware(ptr: SensorPtr) -> HardwarePtr;
+    unsafe fn get_sensor_control(ptr: SensorPtr) -> ControlPtr;
     unsafe fn get_sensor_identifier(ptr: SensorPtr) -> Utf8Ptr;
     unsafe fn get_sensor_name(ptr: SensorPtr) -> Utf8Ptr;
     unsafe fn get_sensor_type(ptr: SensorPtr) -> i32;
@@ -272,6 +273,12 @@ impl Sensor {
     pub fn hardware(&self) -> Hardware {
         let ptr = unsafe { get_sensor_hardware(self.ptr) };
         Hardware { ptr }
+    }
+
+    /// Get control
+    pub fn control(&self) -> Control {
+        let ptr = unsafe { get_sensor_control(self.ptr) };
+        Control { ptr }
     }
 
     //// Get the identifier of the sensor

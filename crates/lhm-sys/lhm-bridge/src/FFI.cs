@@ -149,6 +149,13 @@ public static class FFI
         catch { return HardwarePtr.Null; }
     }
 
+    [UnmanagedCallersOnly(EntryPoint = "get_sensor_control", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static ControlPtr GetSensorControl(SensorPtr ptr)
+    {
+        try { return ptr.Control(); }
+        catch { return ControlPtr.Null; }
+    }
+
     [UnmanagedCallersOnly(EntryPoint = "get_sensor_identifier", CallConvs = new[] { typeof(CallConvCdecl) })]
     public static Utf8Ptr GetSensorIdentifier(SensorPtr ptr)
     {
