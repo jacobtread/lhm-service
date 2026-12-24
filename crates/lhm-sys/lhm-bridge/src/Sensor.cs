@@ -49,6 +49,11 @@ public readonly struct SensorPtr : IDisposable
         return new HardwarePtr(sensor.Hardware);
     }
 
+    public ControlPtr Control()
+    {
+        return new ControlPtr(sensor.Control);
+    }
+
     /// <summary>
     /// Get the identifier of a hardware item
     /// </summary>
