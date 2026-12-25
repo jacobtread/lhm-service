@@ -12,7 +12,7 @@
 //!
 
 use std::{
-    ffi::{CStr, c_void},
+    ffi::{c_void, CStr},
     marker::PhantomData,
 };
 
@@ -31,6 +31,7 @@ pub struct ComputerOptions {
 
 type HardwarePtr = *const c_void;
 type SensorPtr = *const c_void;
+type ControlPtr = *const c_void;
 type ComputerPtr = *const c_void;
 type Utf8Ptr = *const c_void;
 
@@ -89,6 +90,7 @@ unsafe extern "C" {
     unsafe fn update_hardware(ptr: HardwarePtr);
     unsafe fn free_hardware(ptr: HardwarePtr);
     unsafe fn get_sensor_hardware(ptr: SensorPtr) -> HardwarePtr;
+    unsafe fn get_sensor_control(ptr: SensorPtr) -> ControlPtr;
     unsafe fn get_sensor_identifier(ptr: SensorPtr) -> Utf8Ptr;
     unsafe fn get_sensor_name(ptr: SensorPtr) -> Utf8Ptr;
     unsafe fn get_sensor_type(ptr: SensorPtr) -> i32;
@@ -97,6 +99,17 @@ unsafe extern "C" {
     unsafe fn get_sensor_max(ptr: SensorPtr) -> f32;
     unsafe fn update_sensor(ptr: SensorPtr);
     unsafe fn free_sensor(ptr: SensorPtr);
+    unsafe fn get_control_identifier(ptr: ControlPtr) -> Utf8Ptr;
+    unsafe fn get_control_max_software_value(ptr: ControlPtr) -> f32;
+    unsafe fn get_control_min_software_value(ptr: ControlPtr) -> f32;
+    unsafe fn get_control_sensor(ptr: ControlPtr) -> SensorPtr;
+    unsafe fn get_control_software_value(ptr: ControlPtr) -> f32;
+    #[cfg(feature = "writeable")]
+    unsafe fn set_control_default(ptr: ControlPtr);
+    #[cfg(feature = "writeable")]
+    unsafe fn set_control_software(ptr: ControlPtr, value: f32);
+    unsafe fn update_control(ptr: ControlPtr);
+    unsafe fn free_control(ptr: ControlPtr);
 }
 
 /// Computer
@@ -264,6 +277,12 @@ impl Sensor {
         Hardware { ptr }
     }
 
+    /// Get control
+    pub fn control(&self) -> Control {
+        let ptr = unsafe { get_sensor_control(self.ptr) };
+        Control { ptr }
+    }
+
     //// Get the identifier of the sensor
     pub fn identifier(&self) -> String {
         copy_string(unsafe { get_sensor_identifier(self.ptr) })
@@ -306,6 +325,66 @@ impl Sensor {
 impl Drop for Sensor {
     fn drop(&mut self) {
         unsafe { free_sensor(self.ptr) };
+    }
+}
+
+/// Control item
+pub struct Control {
+    ptr: ControlPtr,
+}
+
+/// It is safe to move the pointer to another thread
+unsafe impl Send for Control {}
+
+impl Control {
+    //// Get the identifier of the control
+    pub fn identifier(&self) -> String {
+        copy_string(unsafe { get_control_identifier(self.ptr) })
+    }
+
+    /// Get the max software value of the control
+    pub fn max_software_value(&self) -> f32 {
+        unsafe { get_control_max_software_value(self.ptr) }
+    }
+
+    /// Get the min software value of the control
+    pub fn min_software_value(&self) -> f32 {
+        unsafe { get_control_min_software_value(self.ptr) }
+    }
+
+    /// Get the parent sensor
+    pub fn sensor(&self) -> Sensor {
+        let ptr = unsafe { get_control_sensor(self.ptr) };
+        Sensor { ptr }
+    }
+
+    pub fn software_value(&self) -> f32 {
+        unsafe { get_control_software_value(self.ptr) }
+    }
+
+    #[cfg(feature = "writeable")]
+    pub fn set_default(&mut self) {
+        unsafe { set_control_default(self.ptr) }
+    }
+
+    #[cfg(feature = "writeable")]
+    pub fn set_software(&mut self, value: f32) {
+        unsafe { set_control_software(self.ptr, value) }
+    }
+
+    /// Updates the control value
+    ///
+    /// This updates the parent [Sensor] item, which in turns updates its
+    /// parent [Hardware], since controls and sensors can't be updated
+    /// directly
+    pub fn update(&mut self) {
+        unsafe { update_control(self.ptr) };
+    }
+}
+
+impl Drop for Control {
+    fn drop(&mut self) {
+        unsafe { free_control(self.ptr) };
     }
 }
 

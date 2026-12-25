@@ -2,7 +2,7 @@ use actor::{ComputerActor, ComputerActorHandle, ComputerActorMessage};
 use interprocess::os::windows::{
     named_pipe::{
         PipeListenerOptions, pipe_mode,
-        tokio::{DuplexPipeStream, PipeListenerOptionsExt},
+        tokio::{DuplexPipeStream },
     },
     security_descriptor::SecurityDescriptor,
 };

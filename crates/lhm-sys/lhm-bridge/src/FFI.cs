@@ -149,6 +149,13 @@ public static class FFI
         catch { return HardwarePtr.Null; }
     }
 
+    [UnmanagedCallersOnly(EntryPoint = "get_sensor_control", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static ControlPtr GetSensorControl(SensorPtr ptr)
+    {
+        try { return ptr.Control(); }
+        catch { return ControlPtr.Null; }
+    }
+
     [UnmanagedCallersOnly(EntryPoint = "get_sensor_identifier", CallConvs = new[] { typeof(CallConvCdecl) })]
     public static Utf8Ptr GetSensorIdentifier(SensorPtr ptr)
     {
@@ -204,4 +211,69 @@ public static class FFI
         try { ptr.Dispose(); }
         catch { }
     }
+
+    [UnmanagedCallersOnly(EntryPoint = "get_control_identifier", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static Utf8Ptr GetControlIdentifier(ControlPtr ptr)
+    {
+        try { return ptr.getIdentifier(); }
+        catch { return Utf8Ptr.Null; }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "get_control_max_software_value", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static float GetControlMaxSoftwareValue(ControlPtr ptr)
+    {
+        try { return ptr.MaxSoftwareValue() ?? float.NaN; }
+        catch { return float.NaN; }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "get_control_min_software_value", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static float GetControlMinSoftwareValue(ControlPtr ptr)
+    {
+        try { return ptr.MinSoftwareValue() ?? float.NaN; }
+        catch { return float.NaN; }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "get_control_sensor", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static SensorPtr GetControlSensor(ControlPtr ptr)
+    {
+        try { return ptr.Sensor(); }
+        catch { return SensorPtr.Null; }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "get_control_software_value", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static float GetControlSoftwareValue(ControlPtr ptr)
+    {
+        try { return ptr.SoftwareValue ?? float.NaN; }
+        catch { return float.NaN; }
+    }
+
+
+    [UnmanagedCallersOnly(EntryPoint = "set_control_default", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static void SetControlDefault(ControlPtr ptr)
+    {
+        try { ptr.SetDefault(); }
+        catch { }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "set_control_software", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static void SetControlSoftware(ControlPtr ptr, float value)
+    {
+        try { ptr.SetSoftware(value); }
+        catch { }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "update_control", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static void UpdateControl(ControlPtr ptr)
+    {
+        try { ptr.Update(); }
+        catch { }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "free_control", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static void FreeControl(ControlPtr ptr)
+    {
+        try { ptr.Dispose(); }
+        catch { }
+    }
+
 }

@@ -8,9 +8,16 @@ using LibreHardwareMonitor.Hardware;
 public readonly struct SensorPtr : IDisposable
 {
     /// <summary>
-    /// Pointer to the GCHandle for the hardware instance
+    /// Pointer to the GCHandle for the sensor instance
     /// </summary>
     private readonly IntPtr data;
+
+    public static SensorPtr Null = new SensorPtr(IntPtr.Zero);
+
+    SensorPtr(IntPtr ptr)
+    {
+        data = ptr;
+    }
 
     /// <summary>
     /// Create a new sensor pointer from a sensor item
@@ -28,6 +35,11 @@ public readonly struct SensorPtr : IDisposable
     {
         get
         {
+            if (data == IntPtr.Zero)
+            {
+                throw new InvalidOperationException("sensor is null");
+            }
+
             var handle = GCHandle.FromIntPtr(data);
 
             if (handle.Target is ISensor sensor)
@@ -49,8 +61,13 @@ public readonly struct SensorPtr : IDisposable
         return new HardwarePtr(sensor.Hardware);
     }
 
+    public ControlPtr Control()
+    {
+        return new ControlPtr(sensor.Control);
+    }
+
     /// <summary>
-    /// Get the identifier of a hardware item
+    /// Get the identifier of a sensor item
     /// </summary>
     /// <returns>The identifier</returns>
     public Utf8Ptr getIdentifier()
@@ -59,7 +76,7 @@ public readonly struct SensorPtr : IDisposable
     }
 
     /// <summary>
-    /// Get the name of the hardware item
+    /// Get the name of the sensor item
     /// </summary>
     /// <returns>The name</returns>
     public Utf8Ptr getName()
@@ -74,7 +91,7 @@ public readonly struct SensorPtr : IDisposable
     }
 
     /// <summary>
-    /// Get the name of the hardware item
+    /// Get the value of the sensor item
     /// </summary>
     /// <returns>The current sensor value</returns>
     public float? getValue()
@@ -112,7 +129,7 @@ public readonly struct SensorPtr : IDisposable
     }
 
     /// <summary>
-    /// Dispose of the pointer for this hardware item
+    /// Dispose of the pointer for this sensor item
     /// </summary>
     public void Dispose()
     {
