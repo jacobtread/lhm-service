@@ -67,7 +67,7 @@ public readonly struct SensorPtr : IDisposable
     }
 
     /// <summary>
-    /// Get the identifier of a hardware item
+    /// Get the identifier of a sensor item
     /// </summary>
     /// <returns>The identifier</returns>
     public Utf8Ptr getIdentifier()
@@ -76,7 +76,7 @@ public readonly struct SensorPtr : IDisposable
     }
 
     /// <summary>
-    /// Get the name of the hardware item
+    /// Get the name of the sensor item
     /// </summary>
     /// <returns>The name</returns>
     public Utf8Ptr getName()
@@ -91,7 +91,7 @@ public readonly struct SensorPtr : IDisposable
     }
 
     /// <summary>
-    /// Get the name of the hardware item
+    /// Get the value of the sensor item
     /// </summary>
     /// <returns>The current sensor value</returns>
     public float? getValue()
@@ -129,7 +129,7 @@ public readonly struct SensorPtr : IDisposable
     }
 
     /// <summary>
-    /// Dispose of the pointer for this hardware item
+    /// Dispose of the pointer for this sensor item
     /// </summary>
     public void Dispose()
     {
