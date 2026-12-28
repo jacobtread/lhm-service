@@ -33,9 +33,12 @@ jobs:
         with:
           dotnet-version: |
             8.0.x
-
+            
       - name: Install WiX
         run: dotnet tool install --global wix
+
+      - name: Accept WiX v7 OSMF EULA
+        run: wix eula accept wix7
 
       - name: Install WiX UI Extension
         run: wix extension add -g WixToolset.UI.wixext
