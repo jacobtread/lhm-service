@@ -9,6 +9,7 @@
     "oneshot",
     "repr",
     "serde",
+    "thiserror",
     "ucstr",
     "widestring",
     "winget"
