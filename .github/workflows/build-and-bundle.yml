@@ -1,67 +1,67 @@
 name: Cross-Compile and Bundle Plugin
 
 on:
-  # Trigger when a tag is pushed for a release
-  push:
-    tags:
-      - "*.*.*" # This will trigger when a tag like v1.0.0 is pushed
-  # Manual trigger for creating an artifact (button in the UI)
-  workflow_dispatch:
+    # Trigger when a tag is pushed for a release
+    push:
+        tags:
+            - "*.*.*" # This will trigger when a tag like v1.0.0 is pushed
+    # Manual trigger for creating an artifact (button in the UI)
+    workflow_dispatch:
 
 permissions:
-  packages: write
-  contents: write
+    packages: write
+    contents: write
 
 jobs:
-  build:
-    name: Build service
-    runs-on: windows-latest
-    steps:
-      # Checkout the repo for building
-      - uses: actions/checkout@v4
+    build:
+        name: Build service
+        runs-on: windows-latest
+        steps:
+            # Checkout the repo for building
+            - uses: actions/checkout@v7
 
-      # Setup rust for building the service
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: stable
-          override: true
+            # Setup rust for building the service
+            - name: Set up Rust
+              uses: dtolnay/rust-toolchain@stable
+              with:
+                  toolchain: stable
+                  override: true
 
-      # Set up .NET for building the C# binding
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: |
-            8.0.x
-            
-      - name: Install WiX
-        run: dotnet tool install --global wix
+            # Set up .NET for building the C# binding
+            - name: Setup .NET
+              uses: actions/setup-dotnet@v6
+              with:
+                  dotnet-version: |
+                      8.0.x
 
-      - name: Accept WiX v7 OSMF EULA
-        run: wix eula accept wix7
+            - name: Install WiX
+              run: dotnet tool install --global wix
 
-      - name: Install WiX UI Extension
-        run: wix extension add -g WixToolset.UI.wixext
+            - name: Accept WiX v7 OSMF EULA
+              run: wix eula accept wix7
 
-      # Build the binary
-      - name: Build for ${{ matrix.target }}
-        run: cargo build -p lhm-service --release
-      - name: Copy binary to output
-        run: |
-          mkdir output
-          cp target/release/lhm-service.exe output/lhm-service.exe
-        shell: bash
+            - name: Install WiX UI Extension
+              run: wix extension add -g WixToolset.UI.wixext
 
-      # Build the setup installer for the service
-      - name: Create WiX installer
-        run: wix build lhm-service.wxs -ext WixToolset.UI.wixext -loc lhm-service.en-us.wxl
+            # Build the binary
+            - name: Build
+              run: cargo build -p lhm-service --release
+            - name: Copy binary to output
+              run: |
+                  mkdir output
+                  cp target/release/lhm-service.exe output/lhm-service.exe
+              shell: bash
 
-      # Upload a release when a tag was created
-      - name: Upload binary to release
-        uses: softprops/action-gh-release@v2
-        if: github.event_name == 'push'
-        with:
-          draft: true
-          files: lhm-service.msi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            # Build the setup installer for the service
+            - name: Create WiX installer
+              run: wix build lhm-service.wxs -ext WixToolset.UI.wixext -loc lhm-service.en-us.wxl
+
+            # Upload a release when a tag was created
+            - name: Upload binary to release
+              uses: softprops/action-gh-release@v2
+              if: github.event_name == 'push'
+              with:
+                  draft: true
+                  files: lhm-service.msi
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

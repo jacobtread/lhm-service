@@ -1,0 +1,32 @@
+name: Publish lhm-client crates.io
+
+on:
+    # Trigger when a tag is pushed for a release
+    push:
+        tags:
+            - "lhm-client-*.*.*" # This will trigger when a tag like lhm-client-1.0.0 is pushed
+    # Manual trigger for creating an artifact (button in the UI)
+    workflow_dispatch:
+
+permissions:
+    id-token: write
+
+jobs:
+    publish:
+        name: Publish
+        environment: publish
+        runs-on: windows-latest
+        steps:
+            # Checkout the repo for building
+            - uses: actions/checkout@v7
+
+            # Setup rust for building the service
+            - name: Set up Rust
+              uses: dtolnay/rust-toolchain@stable
+              with:
+                  toolchain: stable
+                  override: true
+
+            # Publish the crate
+            - name: Publish
+              run: cargo publish -p lhm-client
