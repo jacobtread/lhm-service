@@ -20,6 +20,10 @@ jobs:
             # Checkout the repo for building
             - uses: actions/checkout@v7
 
+            # Setup auth for trusted publishing
+            - uses: rust-lang/crates-io-auth-action@v1
+              id: auth
+
             # Setup rust for building
             - name: Set up Rust
               uses: dtolnay/rust-toolchain@stable
@@ -30,3 +34,5 @@ jobs:
             # Publish the crate
             - name: Publish
               run: cargo publish -p lhm-shared
+              env:
+                  CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
