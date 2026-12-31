@@ -23,9 +23,6 @@ jobs:
             # Setup rust for building the service
             - name: Set up Rust
               uses: dtolnay/rust-toolchain@stable
-              with:
-                  toolchain: stable
-                  override: true
 
             # Set up .NET for building the C# binding
             - name: Setup .NET
